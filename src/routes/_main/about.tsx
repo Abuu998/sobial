@@ -1,7 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { getSession } from '@/server/auth.functions'
+import { Button } from '@/components/ui/button'
 
-export const Route = createFileRoute('/about')({
+export const Route = createFileRoute('/_main/about')({
   beforeLoad: async () => {
     const session = await getSession()
 

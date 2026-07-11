@@ -13,7 +13,7 @@ import { Spinner } from './ui/spinner'
 import { GithubIcon, GoogleIcon } from './icons'
 import { validateUsernameFn } from '@/server/db.service'
 import { useServerFn } from '@tanstack/react-start'
-import { debounce } from '@/lib/utils'
+import { debounce } from 'lodash'
 
 export function SignupForm() {
   const navigate = useNavigate()
@@ -144,72 +144,77 @@ export function SignupForm() {
               />
             </Field>
 
-            <form.Field
-              name="email"
-              children={(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name} className="text-sm">
-                      Email
-                    </FieldLabel>
-                    <Input
-                      id={field.name}
-                      type="email"
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      aria-invalid={isInvalid}
-                      placeholder="example@email.com"
-                    />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
-                  </Field>
-                )
-              }}
-            />
+            <FieldGroup className="grid grid-cols-2 gap-4">
+              <form.Field
+                name="email"
+                children={(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name} className="text-sm">
+                        Email
+                      </FieldLabel>
+                      <Input
+                        id={field.name}
+                        type="email"
+                        name={field.name}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        aria-invalid={isInvalid}
+                        placeholder="example@email.com"
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  )
+                }}
+              />
 
-            <form.Field
-              name="username"
-              validators={{
-                onBlur: async ({ value }) => {
-                  const debouncedValidateUsername = debounce(validateUsername)
-                  const user = await debouncedValidateUsername({
-                    data: { username: value },
-                  })
+              <form.Field
+                name="username"
+                validators={{
+                  onChange: async ({ value }) => {
+                    const debouncedValidateUsername = debounce(
+                      validateUsername,
+                      500,
+                    )
+                    const user = await debouncedValidateUsername({
+                      data: { username: value },
+                    })
 
-                  return user
-                    ? { message: 'Username not available' }
-                    : undefined
-                },
-              }}
-              children={(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name} className="text-sm">
-                      Username
-                    </FieldLabel>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      aria-invalid={isInvalid}
-                      placeholder="johndoe_000"
-                    />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
-                  </Field>
-                )
-              }}
-            />
+                    return user
+                      ? { message: 'Username not available' }
+                      : undefined
+                  },
+                }}
+                children={(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name} className="text-sm">
+                        Username
+                      </FieldLabel>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        aria-invalid={isInvalid}
+                        placeholder="johndoe_000"
+                      />
+                      {isInvalid && (
+                        <FieldError errors={void field.state.meta.errors} />
+                      )}
+                    </Field>
+                  )
+                }}
+              />
+            </FieldGroup>
 
             <Field className="grid grid-cols-2 gap-4">
               <form.Field

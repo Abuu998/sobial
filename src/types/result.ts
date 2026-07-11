@@ -3,9 +3,9 @@ type Success<T> = {
   data: T
 }
 
-type Failure<E> = {
+type Failure<E = Error> = {
   success: false
   error: E
 }
 
-export type Result<T, E = unknown> = Success<T> | Failure<E>
+export type Result<T, E = Error> = Success<T> | Failure<E>
