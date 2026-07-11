@@ -14,6 +14,9 @@ import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
 import { Toaster } from '@/components/ui/sonner'
+import { Button } from '@/components/ui/button'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { APPLICATION_NAME } from '@/constants'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -32,7 +35,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Bird App',
+        title: APPLICATION_NAME,
       },
     ],
     links: [
@@ -43,6 +46,17 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
   }),
   shellComponent: RootDocument,
+  errorComponent: ({ error, reset }) => {
+    return (
+      <div className="flex items-center justify-center">
+        <h1 className="text-3xl">Oops!</h1>
+        <p>{error.message}</p>
+        <Button variant="outline" className="mt-5" onClick={reset}>
+          Retry
+        </Button>
+      </div>
+    )
+  },
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -54,8 +68,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="font-sans antialiased wrap-anywhere">
         <TanStackQueryProvider>
-          {children}
-          <Toaster position="top-right" />
+          <TooltipProvider>
+            {children}
+            <Toaster position="top-right" />
+          </TooltipProvider>
           <TanStackDevtools
             config={{
               position: 'bottom-right',
